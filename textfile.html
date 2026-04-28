@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL | OFFLINE</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #000;
+            color: #0f0; 
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #matrix {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            opacity: 0.15;
+        }
+
+        .terminal-box {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 600px;
+            background: rgba(0, 20, 0, 0.9);
+            border: 1px solid #0f0;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            text-align: center;
+        }
+
+        .header {
+            border-bottom: 1px solid #0f0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .main-msg {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            animation: flicker 0.1s infinite;
+        }
+
+        .status-line {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: block;
+            text-align: left;
+        }
+
+        .status-line::before {
+            content: "> ";
+        }
+
+        .warning-text {
+            color: #f00;
+            text-shadow: 0 0 5px #f00;
+        }
+
+        /* Buttons Styling */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-reinit {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-reinit:hover {
+            background: #000;
+            color: #0f0;
+            outline: 1px solid #0f0;
+        }
+
+        .retry-btn {
+            background: transparent;
+            border: 1px solid #00f2ff;
+            color: #00f2ff;
+            padding: 12px;
+            cursor: pointer;
+            font-family: 'Courier New';
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .retry-btn:hover {
+            background: #00f2ff;
+            color: #000;
+            box-shadow: 0 0 15px #00f2ff;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.9; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="terminal-box">
+        <div class="header">
+            <span>STATION: MARS-04</span>
+            <span id="clock">00:00:00</span>
+        </div>
+
+        <div class="main-msg warning-text">⚠ WARNING ⚠  CONNECTION LOST</div>
+        
+        <span class="status-line">Attempting to ping uplink server... <span style="color:#f00">[FAILED]</span></span>
+        <span class="status-line">Packet loss: 100%</span>
+        <span class="status-line" id="typing-text"></span>
+
+        <div class="btn-group">
+            <!-- First Button -->
+            <button class="btn-reinit" onclick="location.reload()">RE-INITIALIZE SYSTEMS</button>
+            
+            <!-- Your New Button -->
+            <button onclick="checkConnection()" class="retry-btn">RE-SCAN SIGNAL</button>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+
+        // Clock
+        setInterval(() => {
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Re-scan logic
+        function checkConnection() {
+            if(navigator.onLine) {
+                alert("Signal Restored! Reconnecting to Mainframe...");
+                window.location.reload();
+            } else {
+                alert("STILL OFFLINE: Sector scan returned 0 results.");
+            }
+        }
+
+        // Typing Effect
+        const text = "Uplink status: NO_INTERNET_CONNECTION";
+        let index = 0;
+        function type() {
+            if (index < text.length) {
+                document.getElementById('typing-text').innerHTML += text.charAt(index);
+                index++;
+                setTimeout(type, 80);
+            }
+        }
+        type();
+    </script>
+</body>
+</html>
